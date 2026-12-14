@@ -4,6 +4,22 @@ from datetime import date
 from itertools import groupby
 
 
+LEVELS = (
+    (30, "Отпуск"),
+    (60, "Всё под контролем"),
+    (80, "Пора начинать"),
+    (100, "На грани"),
+    (150, "Академический пожар"),
+    (float("inf"), "Режим выживания"),
+)
+
+
+def workload_level(percent):
+    if percent is None:
+        return len(LEVELS) - 1
+    return next(i for i, (limit, _) in enumerate(LEVELS) if percent <= limit)
+
+
 def analyze(tasks, daily: int, today: date):
     active = sorted(
         (task for task in tasks if not task["done"]),
@@ -23,7 +39,18 @@ def analyze(tasks, daily: int, today: date):
 
     # У просроченного плана нет доступного времени, процент не определён.
     percent = 100 * total / capacity if capacity else (None if total else 0)
+    level = workload_level(percent)
+    label = LEVELS[level][1]
+    if not active:
+        label = "План свободен"
+    elif peak and total <= capacity:
+        label = "Срок под угрозой"
+    elif capacity == 0:
+        label = "Сроки прошли"
+
     return {
+        "level": level,
+        "label": label,
         "tasks": active + [task for task in tasks if task["done"]],
         "daily": daily,
         "total": total,

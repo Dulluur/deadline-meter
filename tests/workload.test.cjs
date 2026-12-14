@@ -6,7 +6,7 @@ const vm = require('node:vm')
 // Подменяем только браузер и запрос к серверу. Текст формирует настоящий app.js.
 function element() {
   return {
-    replaceChildren() {}, append() {}, dataset: {}, classList: { toggle() {} },
+    replaceChildren() {}, append() {}, dataset: {}, style: {setProperty() {}}, classList: { toggle() {} },
     querySelector: () => ({}), content: { firstElementChild: { cloneNode: element } }
   }
 }

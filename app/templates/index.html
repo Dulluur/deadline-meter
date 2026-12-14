@@ -22,9 +22,12 @@
       <p id="error" role="alert"></p>
       <div class="dashboard">
         <article class="hero">
-          <div class="meter"><b id="active">—</b><small>в работе</small></div>
+          <div class="meter" id="meter">
+            <div><b id="percent">—</b><small>нагрузка</small></div>
+          </div>
           <div>
-            <h2>Ближайшая сдача</h2>
+            <h2 id="verdict">Оценка нагрузки</h2>
+            <p id="phrase"></p>
             <p id="nearest">Загрузка…</p>
           </div>
         </article>
