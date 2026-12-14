@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 "on":
   pull_request:
@@ -72,9 +72,57 @@ jobs:
           curl -fsS -X PUT -H 'Content-Type: application/json' -d '{"daily":195}' "$base/api/settings"
           docker compose up --force-recreate --wait --wait-timeout 90
           curl -fsS "$base/api/tasks/plan" | python -c "import json,sys; assert json.load(sys.stdin)['daily'] == 195"
+      - name: Сохранить образ проверенного контейнера
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          id=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q web)")
+          docker tag "$id" "deadline-meter:$GITHUB_SHA"
+          docker save -o image.tar "deadline-meter:$GITHUB_SHA"
+      - name: Передать образ в задачу публикации
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-image
+          path: image.tar
+          if-no-files-found: error
+          retention-days: 1
       - name: Показать журнал при ошибке
         if: failure()
         run: docker compose logs web
       - name: Остановить тестовый контейнер
         if: always()
         run: docker compose down
+
+  publish:
+    name: Publish to GHCR
+    needs: container
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Получить проверенный образ
+        uses: actions/download-artifact@v5
+        with:
+          name: verified-image
+      - name: Загрузить образ в Docker
+        run: docker load --input image.tar
+      - name: Авторизоваться в GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Опубликовать образ с тегом коммита
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker tag "deadline-meter:$GITHUB_SHA" "$image"
+          docker push "$image"
+          echo "### Опубликованный образ" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$image\`" >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~bash' >> "$GITHUB_STEP_SUMMARY"
+          echo "docker run --rm --platform linux/amd64 -p 127.0.0.1:8081:8000 -v meter_ghcr:/app/data $image" >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+      - name: Завершить сеанс GHCR
+        if: always()
+        run: docker logout ghcr.io
