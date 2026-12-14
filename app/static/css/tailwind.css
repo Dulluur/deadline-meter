@@ -70,3 +70,14 @@ select {
   .row button { @apply px-2 text-xs }
   h1 { @apply text-3xl }
 }
+
+#forecast { @apply mt-5 bg-white border border-solid border-neutral-200 rounded-2xl p-5 }
+#forecast summary { @apply cursor-pointer font-semibold }
+#forecast[open] summary { @apply mb-3 }
+.comparison { @apply grid grid-cols-2 gap-3 my-4 }
+.comparison div { @apply bg-neutral-100 rounded-xl p-4 }
+.comparison b { @apply block mt-1 }
+#settings p { @apply text-sm mt-2 }
+@media (max-width: 760px) {
+  .comparison { @apply grid-cols-1 }
+}

@@ -30,6 +30,7 @@
   --text-4xl: 2.25rem;
   --text-4xl--line-height: calc(2.5 / 2.25);
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --tracking-tight: -0.025em;
   --leading-relaxed: 1.625;
   --radius-lg: 0.5rem;
@@ -327,6 +328,50 @@ select {
   h1 {
     font-size: var(--text-3xl);
     line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+}
+#forecast {
+  margin-top: calc(var(--spacing) * 5);
+  border-radius: var(--radius-2xl);
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+  --tw-border-style: solid;
+  border-style: solid;
+  border-color: var(--color-neutral-200);
+  background-color: var(--color-white);
+  padding: calc(var(--spacing) * 5);
+}
+#forecast summary {
+  cursor: pointer;
+  --tw-font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-semibold);
+}
+#forecast[open] summary {
+  margin-bottom: calc(var(--spacing) * 3);
+}
+.comparison {
+  margin-block: calc(var(--spacing) * 4);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+}
+.comparison div {
+  border-radius: var(--radius-xl);
+  background-color: var(--color-neutral-100);
+  padding: calc(var(--spacing) * 4);
+}
+.comparison b {
+  margin-top: var(--spacing);
+  display: block;
+}
+#settings p {
+  margin-top: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  line-height: var(--tw-leading, var(--text-sm--line-height));
+}
+@media (max-width: 760px) {
+  .comparison {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 }
 @property --tw-tracking {

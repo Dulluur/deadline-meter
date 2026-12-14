@@ -76,3 +76,16 @@ def test_early_risk_overrides_calm_message():
     plan = analyze([task(1, 0, 300), task(2, 9, 60)], 240, TODAY)
     assert plan["percent"] == 15
     assert plan["label"] == "Срок под угрозой"
+
+
+def test_forecast_does_not_change_plan():
+    from app.logic import forecast
+
+    tasks = [task(1, 0, 120), task(2, 4, 1500)]
+    before = analyze(tasks, 240, TODAY)
+    later = forecast(tasks, 240, TODAY)
+    assert later["capacity"] == 960
+    assert later["percent"] == 168.75
+    assert later["deficit"] == 660
+    assert later["checks"][0]["capacity"] == 0
+    assert analyze(tasks, 240, TODAY) == before
