@@ -1,0 +1,23 @@
+/* Исходные стили Tailwind CSS 4. Сборка командой npm run build. */
+* { box-sizing: border-box }
+body { @apply m-0 bg-neutral-50 text-neutral-950 font-sans }
+.wrap { width: min(1100px, 92%); margin: auto }
+.line { @apply flex flex-wrap items-center justify-between gap-3 py-5 }
+header { @apply bg-white; border-bottom: 1px solid #e5e5e5 }
+strong { @apply text-xl tracking-tight }
+strong i { @apply bg-black text-white rounded-xl px-2.5 py-1 mr-2 not-italic }
+a, footer { @apply text-sm text-neutral-600 }
+h1 { @apply mt-10 mb-6 text-4xl tracking-tight }
+h2 { @apply mt-0 mb-2 text-xl tracking-tight }
+p { @apply m-0 text-neutral-600 leading-relaxed }
+.dashboard { @apply grid gap-5; grid-template-columns: 1.55fr 1fr }
+article { @apply bg-white border border-solid border-neutral-200 rounded-2xl p-6 }
+.hero { @apply bg-neutral-900 text-white flex items-center gap-6 min-h-56 }
+.hero p, .meter small { @apply text-neutral-300 }
+.meter { @apply grid place-content-center shrink-0 size-36 text-center rounded-full; border: 10px solid #404040 }
+.meter b { @apply text-3xl }
+footer { @apply py-6 }
+@media (max-width: 760px) {
+  .dashboard { @apply grid-cols-1 }
+  .hero { @apply flex-col text-center }
+}

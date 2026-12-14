@@ -4,13 +4,31 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
   </head>
   <body>
-    <main>
-      <h1>{{ title }}</h1>
-      <p>Планирование учебной нагрузки и контроль сроков сдачи.</p>
-      <p>Версия {{ version }}</p>
-      <a href="/docs">Документация API</a>
+    <header>
+      <div class="wrap line">
+        <strong><i>↗</i>{{ title }}</strong>
+        <a href="/docs">Документация API</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>Обзор</h1>
+      <div class="dashboard">
+        <article class="hero">
+          <div class="meter"><b>0%</b><small>нагрузка</small></div>
+          <div>
+            <h2>План свободен</h2>
+            <p>Пока нет заданий в работе.</p>
+          </div>
+        </article>
+        <article>
+          <h2>Баланс времени</h2>
+          <p>Оценка появится после добавления первого задания со сроком сдачи.</p>
+        </article>
+      </div>
     </main>
+    <footer class="wrap">Версия {{ version }}</footer>
   </body>
 </html>
