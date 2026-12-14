@@ -8,7 +8,8 @@ let editing = null
 let busy = false
 
 async function request(path = '', method = 'GET', body) {
-  const response = await fetch('/api/tasks' + path, {
+  const url = path === '/settings' ? '/api/settings' : '/api/tasks' + path
+  const response = await fetch(url, {
     method,
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(body)
@@ -37,7 +38,34 @@ function formatLoad(percent) {
   return 'Нагрузка ' + value + '%'
 }
 
+function comparisonText(plan) {
+  if (!plan.capacity) return 'Нет доступного времени'
+  return formatLoad(plan.percent) + ' · Доступно ' + hours(plan.capacity)
+}
+
+function renderForecast(plan) {
+  $('#limit').textContent = hours(plan.daily) + ' в день · изменить'
+  $('#limit').disabled = false
+  $('#limit').onclick = () => {
+    if (busy) return
+    $('#daily').value = plan.daily / 60
+    $('#settings-error').textContent = ''
+    $('#settings').showModal()
+  }
+  $('#forecast').hidden = !plan.total
+  if (!plan.total) return
+  const later = plan.later
+  $('#current-plan').textContent = comparisonText(plan)
+  $('#later-plan').textContent = comparisonText(later)
+  const risk = later.checks.find(check => check.deficit > 0)
+  $('#later-risk').textContent = risk
+    ? 'К ' + formatDate(risk.due) + ' не хватит ' + hours(risk.deficit) +
+      '. Общий дефицит — ' + hours(later.deficit) + '.'
+    : 'Времени хватит ко всем срокам. Запас — ' + hours(later.capacity - plan.total) + '.'
+}
+
 function render(plan) {
+  renderForecast(plan)
   const active = tasks.filter(task => !task.done)
   const nearest = active[0]?.due
   const risk = plan.checks.find(check => check.deficit > 0)
@@ -87,13 +115,15 @@ async function refresh(change) {
     if (change) {
       await change()
       dialog.close()
+      $('#settings').close()
     }
     const plan = await request('/plan')
     tasks = plan.tasks
     render(plan)
     $('#new-task').disabled = false
   } catch (error) {
-    $(dialog.open ? '#form-error' : '#error').textContent = error.message
+    const target = $('#settings').open ? '#settings-error' : dialog.open ? '#form-error' : '#error'
+    $(target).textContent = error.message
   } finally {
     busy = false
   }
@@ -116,6 +146,13 @@ function openEditor(task = null) {
 
 $('#new-task').onclick = () => openEditor()
 $('#cancel').onclick = () => dialog.close()
+
+$('#cancel-settings').onclick = () => $('#settings').close()
+$('#settings-form').onsubmit = event => {
+  event.preventDefault()
+  const daily = Number($('#daily').value) * 60
+  refresh(() => request('/settings', 'PUT', {daily}))
+}
 
 form.onsubmit = event => {
   event.preventDefault()

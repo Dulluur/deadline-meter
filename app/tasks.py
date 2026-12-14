@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Connection
 
 from app.db import engine, settings, tasks, verdicts
-from app.logic import analyze
+from app.logic import analyze, forecast
 from app.schemas import TaskInput, TaskOutput
 
 router = APIRouter(prefix="/api/tasks", tags=["Задания"])
@@ -43,7 +43,8 @@ def get_plan():
     with engine.connect() as conn:
         daily = conn.execute(select(settings.c.daily)).scalar_one()
         rows = conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
-        plan = analyze(rows, daily, datetime.now(zone).date())
+        today = datetime.now(zone).date()
+        plan = analyze(rows, daily, today)
         if not plan["total"]:
             phrase = "Добавь задание, чтобы оценить нагрузку."
         elif not plan["capacity"]:
@@ -55,7 +56,7 @@ def get_plan():
                      .where(verdicts.c.level == plan["level"])
                      .order_by(func.random()).limit(1))
             phrase = conn.scalar(query) or "Проверь ближайшие сроки."
-    return {**plan, "phrase": phrase}
+    return {**plan, "phrase": phrase, "later": forecast(rows, daily, today)}
 
 
 @router.get("/{task_id}", response_model=TaskOutput, summary="Получить задание")

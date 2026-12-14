@@ -1,6 +1,6 @@
 """Расчёт учебной нагрузки в минутах без обращения к базе данных."""
 
-from datetime import date
+from datetime import date, timedelta
 from itertools import groupby
 
 
@@ -60,3 +60,9 @@ def analyze(tasks, daily: int, today: date):
         "peak": peak,
         "checks": checks,
     }
+
+
+def forecast(tasks, daily: int, today: date):
+    """Пересчитать те же задания с завтрашнего дня, не меняя сроки."""
+    tomorrow = analyze(tasks, daily, today + timedelta(days=1))
+    return {key: tomorrow[key] for key in ("capacity", "percent", "deficit", "peak", "checks")}

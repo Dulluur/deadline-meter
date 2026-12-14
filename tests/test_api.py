@@ -72,3 +72,16 @@ async def test_invalid_input(client, change):
 async def test_missing_task(client):
     assert (await client.put(URL + "/42", json=ITEM)).status_code == 404
     assert (await client.delete(URL + "/42")).status_code == 404
+
+
+@pytest.mark.anyio
+async def test_daily_limit(client):
+    for minutes in (0, 17, 1441):
+        response = await client.put("/api/settings", json={"daily": minutes})
+        assert response.status_code == 422
+    assert (await client.get(URL + "/plan")).json()["daily"] == 240
+    response = await client.put("/api/settings", json={"daily": 195})
+    assert response.status_code == 200
+    plan = (await client.get(URL + "/plan")).json()
+    assert plan["daily"] == 195
+    assert plan["later"]["percent"] == 0

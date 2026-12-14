@@ -14,6 +14,7 @@ function element() {
 async function balance(total, capacity) {
   const elements = {}
   const plan = {
+    daily: 240, later: {capacity: 0, percent: null, checks: [], deficit: total},
     total, capacity, percent: capacity ? 100 * total / capacity : null,
     checks: [], tasks: [{title: 'Тест', subject: 'ML', due: '2026-12-29',
                          minutes: total, priority: 2, done: false}]

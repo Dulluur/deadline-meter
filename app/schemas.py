@@ -19,3 +19,9 @@ class TaskInput(BaseModel):
 class TaskOutput(TaskInput):
     id: int
     finished: date | None
+
+
+class SettingsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    daily: int = Field(strict=True, ge=15, le=1440, multiple_of=15,
+                       description="Доступное время в минутах за день", examples=[240])

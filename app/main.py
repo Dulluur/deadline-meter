@@ -5,6 +5,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app import db
+from app.schemas import SettingsInput
 from app.tasks import router as tasks_router
 
 app = FastAPI(title="Дедлайнометр", version="0.1.0")
@@ -27,3 +29,10 @@ def home(request: Request):
 @app.get("/health", summary="Проверка работы сервера")
 def health():
     return {"status": "ok"}
+
+
+@app.put("/api/settings", tags=["Настройки"], summary="Изменить дневной лимит")
+def update_settings(item: SettingsInput) -> SettingsInput:
+    with db.engine.begin() as conn:
+        conn.execute(db.settings.update().where(db.settings.c.id == 1).values(daily=item.daily))
+    return item
