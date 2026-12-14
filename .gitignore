@@ -1,0 +1,25 @@
+# Виртуальное окружение и кэш Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Локальные настройки и базы данных
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Зависимости интерфейса
+node_modules/
+
+# Файлы macOS и редакторов
+.DS_Store
+.vscode/
+.idea/
