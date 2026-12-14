@@ -14,8 +14,20 @@ p { @apply m-0 text-neutral-600 leading-relaxed }
 article { @apply bg-white border border-solid border-neutral-200 rounded-2xl p-6 }
 .hero { @apply bg-neutral-900 text-white flex items-center gap-6 min-h-56 }
 .hero p, .meter small { @apply text-neutral-300 }
-.meter { @apply grid place-content-center shrink-0 size-36 text-center rounded-full; border: 10px solid #404040 }
-.meter b { @apply text-3xl }
+.meter {
+  @apply grid place-items-center shrink-0 size-40 text-center rounded-full;
+  background: conic-gradient(var(--tone, #404040) var(--fill, 0%), #404040 0);
+}
+.meter[data-level="0"] { --tone: #86efac }
+.meter[data-level="1"] { --tone: #34d399 }
+.meter[data-level="2"] { --tone: #fde047 }
+.meter[data-level="3"] { --tone: #fb923c }
+.meter[data-level="4"] { --tone: #ff5454 }
+.meter[data-level="5"] { --tone: #f43f5e }
+.meter div { @apply grid place-content-center rounded-full size-35 bg-neutral-900 }
+.meter b { @apply text-2xl tracking-tight }
+#nearest { @apply mt-4 text-sm }
+.hero > div:last-child { min-width: 0 }
 footer { @apply py-6 }
 @media (max-width: 760px) {
   .dashboard { @apply grid-cols-1 }

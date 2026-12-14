@@ -49,8 +49,13 @@ function render(plan) {
     ? 'К ' + formatDate(risk.due) + ' не хватает ' + hours(risk.deficit) + '.'
     : ''
   const completed = tasks.length - active.length
-  $('#active').textContent = active.length
-  $('#nearest').textContent = nearest ? formatDate(nearest) : 'Нет активных заданий'
+  const meter = $('#meter')
+  meter.dataset.level = risk && !plan.deficit ? 4 : plan.level
+  meter.style.setProperty('--fill', Math.min(plan.percent ?? 100, 100) + '%')
+  $('#percent').textContent = plan.percent === null ? '—' : load.replace('Нагрузка ', '')
+  $('#verdict').textContent = plan.label
+  $('#phrase').textContent = plan.phrase
+  $('#nearest').textContent = nearest ? 'Ближайшая сдача · ' + formatDate(nearest) : 'Нет активных заданий'
   $('#summary').textContent = 'Сдано ' + completed + ' из ' + tasks.length
   $('#progress').max = tasks.length || 1
   $('#progress').value = completed

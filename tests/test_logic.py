@@ -63,3 +63,16 @@ def test_small_overload_preserved():
     plan = analyze([task(1, 15, 3855)], 240, TODAY)
     assert 100 < plan["percent"] < 100.5
     assert plan["deficit"] == 15
+
+
+def test_level_boundaries():
+    from app.logic import workload_level
+
+    assert [workload_level(p) for p in (30, 60, 80, 100, 150, 151)] == list(range(6))
+    assert workload_level(100.01) == 4
+
+
+def test_early_risk_overrides_calm_message():
+    plan = analyze([task(1, 0, 300), task(2, 9, 60)], 240, TODAY)
+    assert plan["percent"] == 15
+    assert plan["label"] == "Срок под угрозой"

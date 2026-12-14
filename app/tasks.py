@@ -5,10 +5,10 @@ from zoneinfo import ZoneInfo
 import os
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.engine import Connection
 
-from app.db import engine, settings, tasks
+from app.db import engine, settings, tasks, verdicts
 from app.logic import analyze
 from app.schemas import TaskInput, TaskOutput
 
@@ -43,7 +43,19 @@ def get_plan():
     with engine.connect() as conn:
         daily = conn.execute(select(settings.c.daily)).scalar_one()
         rows = conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
-    return analyze(rows, daily, datetime.now(zone).date())
+        plan = analyze(rows, daily, datetime.now(zone).date())
+        if not plan["total"]:
+            phrase = "Добавь задание, чтобы оценить нагрузку."
+        elif not plan["capacity"]:
+            phrase = "Пересмотри сроки просроченных заданий."
+        elif plan["peak"] and not plan["deficit"]:
+            phrase = "В целом времени хватает, но один из сроков требует внимания."
+        else:
+            query = (select(verdicts.c.phrase)
+                     .where(verdicts.c.level == plan["level"])
+                     .order_by(func.random()).limit(1))
+            phrase = conn.scalar(query) or "Проверь ближайшие сроки."
+    return {**plan, "phrase": phrase}
 
 
 @router.get("/{task_id}", response_model=TaskOutput, summary="Получить задание")
