@@ -1,0 +1,8 @@
+Применить миграции из корня проекта:
+python -m alembic upgrade head
+
+Проверить текущую версию:
+python -m alembic current
+
+После изменения app/db.py создать новую миграцию и проверить её код:
+python -m alembic revision --autogenerate -m "Описание изменений"
