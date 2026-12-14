@@ -49,3 +49,32 @@ jobs:
           node-version: "22"
       - name: Проверить отображение нагрузки
         run: node --test tests/workload.test.cjs
+
+  container:
+    name: Docker Compose
+    needs: [tests, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Собрать образ и дождаться готовности сервера
+        run: |
+          docker compose config -q
+          docker compose up --build --wait --wait-timeout 90
+      - name: Проверить страницу, API и сохранение настроек
+        run: |
+          base=http://127.0.0.1:8080
+          curl -fsS "$base/" -o /dev/null
+          curl -fsS "$base/static/css/style.css" -o /dev/null
+          curl -fsS "$base/api/tasks/plan" | python -c "import json,sys; assert json.load(sys.stdin)['daily'] == 240"
+          curl -fsS -X PUT -H 'Content-Type: application/json' -d '{"daily":195}' "$base/api/settings"
+          docker compose up --force-recreate --wait --wait-timeout 90
+          curl -fsS "$base/api/tasks/plan" | python -c "import json,sys; assert json.load(sys.stdin)['daily'] == 195"
+      - name: Показать журнал при ошибке
+        if: failure()
+        run: docker compose logs web
+      - name: Остановить тестовый контейнер
+        if: always()
+        run: docker compose down
