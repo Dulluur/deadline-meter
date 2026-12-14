@@ -437,6 +437,35 @@ nav button[aria-pressed=true] {
 .chart-row.risk div::before {
   background: #dc2626;
 }
+.stage {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  margin-right: 8px;
+}
+.row.ready .stage {
+  color: #92400e;
+  background: #fef3c7;
+}
+.row.done .stage {
+  color: #166534;
+  background: #dcfce7;
+}
+.stage-summary {
+  margin-bottom: 20px;
+}
+.stage-summary .chart-row:last-child {
+  margin-bottom: 0;
+}
+.chart-row.ready div::before {
+  background: #e9a416;
+}
+.chart-row.done div::before {
+  background: #16a34a;
+}
 @property --tw-tracking {
   syntax: "*";
   inherits: false;
