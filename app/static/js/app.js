@@ -28,11 +28,20 @@ function hours(minutes) {
   return (minutes / 60).toLocaleString('ru-RU') + ' ч'
 }
 
+function formatLoad(percent) {
+  if (percent === null) return 'Сроки прошли'
+  // Округление не должно скрывать даже небольшой дефицит или запас.
+  const value = percent.toLocaleString('ru-RU', {maximumFractionDigits: 1})
+  if (value === '100' && percent > 100) return 'Нагрузка >100%'
+  if (value === '100' && percent < 100) return 'Нагрузка <100%'
+  return 'Нагрузка ' + value + '%'
+}
+
 function render(plan) {
   const active = tasks.filter(task => !task.done)
   const nearest = active[0]?.due
   const risk = plan.checks.find(check => check.deficit > 0)
-  const load = plan.percent === null ? 'Сроки прошли' : 'Нагрузка ' + Math.round(plan.percent) + '%'
+  const load = formatLoad(plan.percent)
   $('#balance').textContent = active.length
     ? load + ' · Нужно ' + hours(plan.total) + ' из ' + hours(plan.capacity)
     : 'Нет запланированной работы'
