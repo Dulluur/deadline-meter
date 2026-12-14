@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title }}</title>
     <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+    <script defer src="{{ url_for('static', path='js/app.js') }}"></script>
   </head>
   <body>
     <header>
@@ -14,21 +15,67 @@
       </div>
     </header>
     <main class="wrap">
-      <h1>Обзор</h1>
+      <div class="line">
+        <h1>Обзор</h1>
+        <button id="new-task" class="primary" disabled>+ Задание</button>
+      </div>
+      <p id="error" role="alert"></p>
       <div class="dashboard">
         <article class="hero">
-          <div class="meter"><b>0%</b><small>нагрузка</small></div>
+          <div class="meter"><b id="active">—</b><small>в работе</small></div>
           <div>
-            <h2>План свободен</h2>
-            <p>Пока нет заданий в работе.</p>
+            <h2>Ближайшая сдача</h2>
+            <p id="nearest">Загрузка…</p>
           </div>
         </article>
         <article>
-          <h2>Баланс времени</h2>
-          <p>Оценка появится после добавления первого задания со сроком сдачи.</p>
+          <h2>Выполнение заданий</h2>
+          <p id="summary" aria-live="polite"></p>
+          <progress id="progress" aria-label="Доля сданных заданий" value="0" max="1"></progress>
         </article>
       </div>
+      <article class="tasks">
+        <h2>Мои задания</h2>
+        <div id="list"></div>
+      </article>
     </main>
+    <dialog id="editor" aria-labelledby="heading">
+      <form id="task-form">
+        <h2 id="heading"></h2>
+        <label>Дисциплина
+          <input name="subject" maxlength="60" required placeholder="Python">
+        </label>
+        <label>Задание
+          <input name="title" maxlength="100" required placeholder="Лабораторная работа">
+        </label>
+        <label>Срок сдачи<input type="date" name="due" required max="9999-12-31"></label>
+        <label>Осталось работы, ч
+          <input type="number" name="hours" min="0.25" step="0.25" required value="1">
+        </label>
+        <label>Важность
+          <select name="priority">
+            <option value="1">Низкая</option>
+            <option value="2" selected>Средняя</option>
+            <option value="3">Высокая</option>
+          </select>
+        </label>
+        <p role="alert" id="form-error"></p>
+        <div class="actions">
+          <button type="button" id="cancel">Отмена</button>
+          <button class="primary" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="task-row">
+      <div class="row">
+        <div class="info"><b></b><p></p></div>
+        <div class="actions">
+          <button data-action="toggle"></button>
+          <button data-action="edit">Изменить</button>
+          <button data-action="delete">Удалить</button>
+        </div>
+      </div>
+    </template>
     <footer class="wrap">Версия {{ version }}</footer>
   </body>
 </html>
