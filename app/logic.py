@@ -1,0 +1,35 @@
+"""Расчёт учебной нагрузки в минутах без обращения к базе данных."""
+
+from datetime import date
+from itertools import groupby
+
+
+def analyze(tasks, daily: int, today: date):
+    active = sorted(
+        (task for task in tasks if not task["done"]),
+        key=lambda t: (t["due"], -t["priority"], -t["minutes"], t["id"]),
+    )
+    total = capacity = peak = 0
+    checks = []
+
+    # Проверяем все задания с одинаковым сроком вместе.
+    for due, group in groupby(active, key=lambda t: t["due"]):
+        total += sum(task["minutes"] for task in group)
+        days = max(0, (date.fromisoformat(due) - today).days + 1)
+        capacity = daily * days
+        deficit = max(0, total - capacity)
+        peak = max(peak, deficit)
+        checks.append(dict(due=due, total=total, capacity=capacity, deficit=deficit))
+
+    # У просроченного плана нет доступного времени, процент не определён.
+    percent = 100 * total / capacity if capacity else (None if total else 0)
+    return {
+        "tasks": active + [task for task in tasks if task["done"]],
+        "daily": daily,
+        "total": total,
+        "capacity": capacity,
+        "percent": percent,
+        "deficit": max(0, total - capacity),
+        "peak": peak,
+        "checks": checks,
+    }

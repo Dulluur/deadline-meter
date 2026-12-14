@@ -8,7 +8,8 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
-from app.db import engine, tasks
+from app.db import engine, settings, tasks
+from app.logic import analyze
 from app.schemas import TaskInput, TaskOutput
 
 router = APIRouter(prefix="/api/tasks", tags=["Задания"])
@@ -35,6 +36,14 @@ def task_values(item: TaskInput, finished: str | None = None):
 def list_tasks():
     with engine.connect() as conn:
         return conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
+
+
+@router.get("/plan", summary="Нагрузка и очередь заданий")
+def get_plan():
+    with engine.connect() as conn:
+        daily = conn.execute(select(settings.c.daily)).scalar_one()
+        rows = conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
+    return analyze(rows, daily, datetime.now(zone).date())
 
 
 @router.get("/{task_id}", response_model=TaskOutput, summary="Получить задание")

@@ -24,9 +24,21 @@ function formatDate(date) {
   return date.split('-').reverse().join('.')
 }
 
-function render() {
+function hours(minutes) {
+  return (minutes / 60).toLocaleString('ru-RU') + ' ч'
+}
+
+function render(plan) {
   const active = tasks.filter(task => !task.done)
-  const nearest = active.map(task => task.due).sort()[0]
+  const nearest = active[0]?.due
+  const risk = plan.checks.find(check => check.deficit > 0)
+  const load = plan.percent === null ? 'Сроки прошли' : 'Нагрузка ' + Math.round(plan.percent) + '%'
+  $('#balance').textContent = active.length
+    ? load + ' · Нужно ' + hours(plan.total) + ' из ' + hours(plan.capacity)
+    : 'Нет запланированной работы'
+  $('#risk').textContent = risk
+    ? 'К ' + formatDate(risk.due) + ' не хватает ' + hours(risk.deficit) + '.'
+    : ''
   const completed = tasks.length - active.length
   $('#active').textContent = active.length
   $('#nearest').textContent = nearest ? formatDate(nearest) : 'Нет активных заданий'
@@ -62,8 +74,9 @@ async function refresh(change) {
       await change()
       dialog.close()
     }
-    tasks = await request()
-    render()
+    const plan = await request('/plan')
+    tasks = plan.tasks
+    render(plan)
     $('#new-task').disabled = false
   } catch (error) {
     $(dialog.open ? '#form-error' : '#error').textContent = error.message
