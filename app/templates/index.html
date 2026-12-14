@@ -62,6 +62,10 @@
         </article>
       </section>
       <section id="stats" hidden>
+        <article class="stage-summary">
+          <h2>Этапы сдачи</h2>
+          <div id="stage-counts"></div>
+        </article>
         <div class="dashboard">
           <article>
             <h2>Нагрузка к сроку</h2>
@@ -119,9 +123,10 @@
     </dialog>
     <template id="task-row">
       <div class="row">
-        <div class="info"><b></b><p></p></div>
+        <div class="info"><span class="stage"></span><b></b><p></p></div>
         <div class="actions">
-          <button data-action="toggle"></button>
+          <button data-action="back" hidden></button>
+          <button data-action="toggle" class="primary"></button>
           <button data-action="edit">Изменить</button>
           <button data-action="delete">Удалить</button>
         </div>

@@ -22,7 +22,7 @@ def workload_level(percent):
 
 def analyze(tasks, daily: int, today: date):
     active = sorted(
-        (task for task in tasks if not task["done"]),
+        (task for task in tasks if not task["done"] and not task.get("practical")),
         key=lambda t: (t["due"], -t["priority"], -t["minutes"], t["id"]),
     )
     total = capacity = peak = 0
@@ -41,8 +41,10 @@ def analyze(tasks, daily: int, today: date):
     percent = 100 * total / capacity if capacity else (None if total else 0)
     level = workload_level(percent)
     label = LEVELS[level][1]
+    ready = sorted((t for t in tasks if t.get("practical") and not t["done"]),
+                   key=lambda t: (t["due"], t["id"]))
     if not active:
-        label = "План свободен"
+        label = "Осталась защита" if ready else "План свободен"
     elif peak and total <= capacity:
         label = "Срок под угрозой"
     elif capacity == 0:
@@ -51,7 +53,7 @@ def analyze(tasks, daily: int, today: date):
     return {
         "level": level,
         "label": label,
-        "tasks": active + [task for task in tasks if task["done"]],
+        "tasks": active + ready + [task for task in tasks if task["done"]],
         "daily": daily,
         "total": total,
         "capacity": capacity,

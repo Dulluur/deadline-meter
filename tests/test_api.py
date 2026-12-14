@@ -85,3 +85,22 @@ async def test_daily_limit(client):
     plan = (await client.get(URL + "/plan")).json()
     assert plan["daily"] == 195
     assert plan["later"]["percent"] == 0
+
+
+@pytest.mark.anyio
+async def test_practical_then_defense(client):
+    item = (await client.post(URL, json=ITEM)).json()
+    path = f"{URL}/{item['id']}"
+    for practical, done, minutes in [
+        (True, False, 0), (True, True, 0), (True, False, 0), (False, False, 90)
+    ]:
+        result = await client.put(path, json=ITEM | dict(practical=practical, done=done))
+        assert result.status_code == 200
+        plan = (await client.get(URL + "/plan")).json()
+        assert plan["total"] == minutes
+        task, = plan["tasks"]
+        assert task["practical"] == practical
+        assert task["done"] == done
+        assert bool(task["finished"]) == done
+        if practical and not done:
+            assert plan["label"] == "Осталась защита"

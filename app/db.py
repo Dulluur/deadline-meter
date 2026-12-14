@@ -27,6 +27,7 @@ tasks = Table(
     Column("due", String(10), nullable=False),
     Column("minutes", Integer, nullable=False),
     Column("priority", Integer, nullable=False),
+    Column("practical", Boolean, nullable=False, server_default="0"),
     Column("done", Boolean, nullable=False, server_default="0"),
     Column("finished", String(10)),
     CheckConstraint("minutes > 0 AND minutes % 15 = 0", name="valid_minutes"),

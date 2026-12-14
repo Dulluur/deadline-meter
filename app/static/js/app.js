@@ -15,7 +15,13 @@ async function request(path = '', method = 'GET', body) {
     body: JSON.stringify(body)
   })
   if (response.status === 204) return
-  if (response.status === 422) throw Error('Проверь поля формы. Время задаётся с шагом 15 минут.')
+  if (response.status === 422) {
+    const {detail} = await response.json().catch(() => ({}))
+    const invalidStep = Array.isArray(detail) && detail.some(issue =>
+      issue.type === 'multiple_of' && ['daily', 'minutes'].includes(issue.loc?.at(-1)))
+    if (invalidStep) throw Error('Время задаётся с шагом 15 минут.')
+    throw Error('Проверь данные задания или настройки.')
+  }
   if (response.status === 404) throw Error('Задание уже удалено. Обнови страницу.')
   if (!response.ok) throw Error('Ошибка сервера. Попробуй ещё раз.')
   return response.json()
@@ -67,20 +73,20 @@ function renderForecast(plan) {
 function subjectTotals(items) {
   const totals = new Map()
   for (const task of items) {
-    if (task.done) continue
+    if (task.done || task.practical) continue
     const name = task.subject.trim() || 'Без дисциплины'
     totals.set(name, (totals.get(name) || 0) + task.minutes)
   }
   return [...totals].sort((a, b) => b[1] - a[1])
 }
 
-function chartBar(parent, label, value, max, kind) {
+function chartBar(parent, label, value, max, kind, captionValue) {
   const row = document.createElement('div')
   row.className = 'chart-row ' + kind
   const caption = document.createElement('span')
   caption.textContent = label
   const amount = document.createElement('b')
-  amount.textContent = hours(value)
+  amount.textContent = captionValue ?? hours(value)
   const bar = document.createElement('div')
   bar.style.setProperty('--width', 100 * value / max + '%')
   row.append(caption, amount, bar)
@@ -124,8 +130,9 @@ $('#stats-tab').onclick = () => showStats(true)
 function render(plan) {
   renderStats(plan.checks)
   renderForecast(plan)
-  const active = tasks.filter(task => !task.done)
-  const nearest = active[0]?.due
+  const active = tasks.filter(task => !task.done && !task.practical)
+  const ready = tasks.filter(task => !task.done && task.practical)
+  const nearest = tasks.filter(t => !t.done).map(t => t.due).sort()[0]
   const risk = plan.checks.find(check => check.deficit > 0)
   const load = formatLoad(plan.percent)
   $('#balance').textContent = active.length
@@ -134,7 +141,13 @@ function render(plan) {
   $('#risk').textContent = risk
     ? 'К ' + formatDate(risk.due) + ' не хватает ' + hours(risk.deficit) + '.'
     : ''
-  const completed = tasks.length - active.length
+  const completed = tasks.length - active.length - ready.length
+  const stages = $('#stage-counts')
+  stages.replaceChildren()
+  for (const [label, count, kind] of [
+    ['В работе', active.length, ''], ['К защите', ready.length, 'ready'],
+    ['Защищено и сдано', completed, 'done']
+  ]) chartBar(stages, label, count, tasks.length || 1, kind, String(count))
   const meter = $('#meter')
   meter.dataset.level = risk && !plan.deficit ? 4 : plan.level
   meter.style.setProperty('--fill', Math.min(plan.percent ?? 100, 100) + '%')
@@ -142,7 +155,7 @@ function render(plan) {
   $('#verdict').textContent = plan.label
   $('#phrase').textContent = plan.phrase
   $('#nearest').textContent = nearest ? 'Ближайшая сдача · ' + formatDate(nearest) : 'Нет активных заданий'
-  $('#summary').textContent = 'Сдано ' + completed + ' из ' + tasks.length
+  $('#summary').textContent = 'К защите ' + ready.length + ' · Сдано ' + completed + ' из ' + tasks.length
   $('#progress').max = tasks.length || 1
   $('#progress').value = completed
   list.replaceChildren()
@@ -153,12 +166,20 @@ function render(plan) {
     row.dataset.id = task.id
     row.classList.toggle('done', task.done)
     row.querySelector('b').textContent = task.title
+    row.classList.toggle('ready', task.practical && !task.done)
+    row.querySelector('.stage').textContent = task.done ? 'Защищено и сдано'
+      : task.practical ? 'К защите' : 'В работе'
     const details = task.done
-      ? 'Сдано ' + formatDate(task.finished)
-      : 'До ' + formatDate(task.due) + ' · ' + task.minutes / 60 + ' ч'
-    row.querySelector('p').textContent =
-      task.subject + ' · ' + details + ' · ' + priority[task.priority] + ' важность'
-    row.querySelector('[data-action="toggle"]').textContent = task.done ? 'Вернуть' : 'Сдать'
+      ? (task.finished ? ' · Сдано ' + formatDate(task.finished) : '')
+      : ' · До ' + formatDate(task.due) + (task.practical ? ' · Практика выполнена'
+        : ' · ' + hours(task.minutes) + ' · ' + priority[task.priority] + ' важность')
+    row.querySelector('p').textContent = task.subject + details
+    const next = row.querySelector('[data-action="toggle"]')
+    next.hidden = task.done
+    next.textContent = task.practical ? 'Защищено и сдано' : 'Практика выполнена'
+    const back = row.querySelector('[data-action="back"]')
+    back.hidden = !task.practical && !task.done
+    back.textContent = task.done ? 'Вернуть к защите' : 'В работу'
     list.append(row)
   }
 }
@@ -218,6 +239,7 @@ form.onsubmit = event => {
   data.minutes = Number(data.hours) * 60
   delete data.hours
   data.priority = Number(data.priority)
+  data.practical = editing?.practical ?? false
   data.done = editing?.done ?? false
   if (editing) refresh(() => request('/' + editing.id, 'PUT', data))
   else refresh(() => request('', 'POST', data))
@@ -233,9 +255,13 @@ list.onclick = event => {
     case 'edit':
       openEditor(task)
       break
+    case 'back':
     case 'toggle': {
       const {id, finished, ...data} = task
-      refresh(() => request(path, 'PUT', {...data, done: !task.done}))
+      const forward = button.dataset.action === 'toggle'
+      data.practical = forward || task.done
+      data.done = forward && task.practical
+      refresh(() => request(path, 'PUT', data))
       break
     }
     case 'delete':

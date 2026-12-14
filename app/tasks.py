@@ -26,6 +26,8 @@ def find_task(conn: Connection, task_id: int):
 
 def task_values(item: TaskInput, finished: str | None = None):
     values = item.model_dump(mode="json")
+    # Старые клиенты передают только done. Защита подразумевает готовую практику.
+    values["practical"] = item.practical or item.done
     if item.done and not finished:
         finished = datetime.now(zone).date().isoformat()
     values["finished"] = finished if item.done else None
@@ -45,7 +47,9 @@ def get_plan():
         rows = conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
         today = datetime.now(zone).date()
         plan = analyze(rows, daily, today)
-        if not plan["total"]:
+        if not plan["total"] and any(not row["done"] for row in rows):
+            phrase = "Практика выполнена. Осталось защитить работы."
+        elif not plan["total"]:
             phrase = "Добавь задание, чтобы оценить нагрузку."
         elif not plan["capacity"]:
             phrase = "Пересмотри сроки просроченных заданий."
