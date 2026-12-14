@@ -64,7 +64,65 @@ function renderForecast(plan) {
     : 'Времени хватит ко всем срокам. Запас — ' + hours(later.capacity - plan.total) + '.'
 }
 
+function subjectTotals(items) {
+  const totals = new Map()
+  for (const task of items) {
+    if (task.done) continue
+    const name = task.subject.trim() || 'Без дисциплины'
+    totals.set(name, (totals.get(name) || 0) + task.minutes)
+  }
+  return [...totals].sort((a, b) => b[1] - a[1])
+}
+
+function chartBar(parent, label, value, max, kind) {
+  const row = document.createElement('div')
+  row.className = 'chart-row ' + kind
+  const caption = document.createElement('span')
+  caption.textContent = label
+  const amount = document.createElement('b')
+  amount.textContent = hours(value)
+  const bar = document.createElement('div')
+  bar.style.setProperty('--width', 100 * value / max + '%')
+  row.append(caption, amount, bar)
+  parent.append(row)
+}
+
+function renderStats(checks) {
+  const dates = $('#deadlines')
+  const subjects = $('#subjects')
+  dates.replaceChildren()
+  subjects.replaceChildren()
+  const totals = subjectTotals(tasks)
+  if (!totals.length) {
+    dates.textContent = 'Нет активных сроков'
+    subjects.textContent = 'Нет заданий в работе'
+    return
+  }
+  const max = checks.reduce((m, c) => Math.max(m, c.total, c.capacity), 1)
+  for (const c of checks) {
+    const title = document.createElement('h3')
+    title.textContent = formatDate(c.due) + (c.deficit ? ' · Не хватает ' + hours(c.deficit) : '')
+    dates.append(title)
+    chartBar(dates, 'Нужно', c.total, max, c.deficit ? 'risk' : '')
+    chartBar(dates, 'Доступно', c.capacity, max, 'available')
+  }
+  for (const [name, minutes] of totals) {
+    chartBar(subjects, name, minutes, totals[0][1], '')
+  }
+}
+
+function showStats(enabled) {
+  $('#overview').hidden = enabled
+  $('#stats').hidden = !enabled
+  $('h1').textContent = enabled ? 'Статистика' : 'Обзор'
+  $('#overview-tab').setAttribute('aria-pressed', String(!enabled))
+  $('#stats-tab').setAttribute('aria-pressed', String(enabled))
+}
+$('#overview-tab').onclick = () => showStats(false)
+$('#stats-tab').onclick = () => showStats(true)
+
 function render(plan) {
+  renderStats(plan.checks)
   renderForecast(plan)
   const active = tasks.filter(task => !task.done)
   const nearest = active[0]?.due

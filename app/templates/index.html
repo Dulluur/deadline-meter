@@ -23,38 +23,58 @@
         </div>
       </div>
       <p id="error" role="alert"></p>
-      <div class="dashboard">
-        <article class="hero">
-          <div class="meter" id="meter">
-            <div><b id="percent">—</b><small>нагрузка</small></div>
-          </div>
-          <div>
-            <h2 id="verdict">Оценка нагрузки</h2>
-            <p id="phrase"></p>
-            <p id="nearest">Загрузка…</p>
-          </div>
-        </article>
-        <article>
-          <h2>Баланс времени</h2>
-          <p id="balance"></p>
-          <p id="risk" role="alert"></p>
-          <p id="summary" aria-live="polite"></p>
-          <progress id="progress" aria-label="Доля сданных заданий" value="0" max="1"></progress>
-        </article>
-      </div>
-      <details id="forecast">
-        <summary>А если отложить?</summary>
-        <p>Если сегодня не заниматься, а все сроки оставить прежними</p>
-        <div class="comparison">
-          <div><small>Сейчас</small><b id="current-plan"></b></div>
-          <div><small>Если начать завтра</small><b id="later-plan"></b></div>
+      <nav aria-label="Разделы">
+        <button id="overview-tab" aria-pressed="true" aria-controls="overview">Обзор</button>
+        <button id="stats-tab" aria-pressed="false" aria-controls="stats">Статистика</button>
+      </nav>
+      <section id="overview">
+        <div class="dashboard">
+          <article class="hero">
+            <div class="meter" id="meter">
+              <div><b id="percent">—</b><small>нагрузка</small></div>
+            </div>
+            <div>
+              <h2 id="verdict">Оценка нагрузки</h2>
+              <p id="phrase"></p>
+              <p id="nearest">Загрузка…</p>
+            </div>
+          </article>
+          <article>
+            <h2>Баланс времени</h2>
+            <p id="balance"></p>
+            <p id="risk" role="alert"></p>
+            <p id="summary" aria-live="polite"></p>
+            <progress id="progress" aria-label="Доля сданных заданий" value="0" max="1"></progress>
+          </article>
         </div>
-        <p id="later-risk"></p>
-      </details>
-      <article class="tasks">
-        <h2>Очередь заданий</h2>
-        <div id="list"></div>
-      </article>
+        <details id="forecast">
+          <summary>А если отложить?</summary>
+          <p>Если сегодня не заниматься, а все сроки оставить прежними</p>
+          <div class="comparison">
+            <div><small>Сейчас</small><b id="current-plan"></b></div>
+            <div><small>Если начать завтра</small><b id="later-plan"></b></div>
+          </div>
+          <p id="later-risk"></p>
+        </details>
+        <article class="tasks">
+          <h2>Очередь заданий</h2>
+          <div id="list"></div>
+        </article>
+      </section>
+      <section id="stats" hidden>
+        <div class="dashboard">
+          <article>
+            <h2>Нагрузка к сроку</h2>
+            <p>Сколько часов нужно на все задания к каждой дате и сколько времени есть по плану.</p>
+            <div id="deadlines"></div>
+          </article>
+          <article>
+            <h2>По дисциплинам</h2>
+            <p>Оставшиеся часы работы</p>
+            <div id="subjects"></div>
+          </article>
+        </div>
+      </section>
     </main>
     <dialog id="settings" aria-labelledby="settings-title">
       <form id="settings-form">
