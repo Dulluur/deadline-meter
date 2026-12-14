@@ -374,6 +374,69 @@ select {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 }
+nav {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 24px;
+}
+nav button {
+  background: transparent;
+  color: #666;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 0;
+  box-shadow: none;
+  border-bottom: 2px solid transparent;
+}
+nav button[aria-pressed=true] {
+  border-color: black;
+  color: black;
+}
+#stats article {
+  min-width: 0;
+}
+#subjects, #deadlines {
+  margin-top: 24px;
+  color: #525252;
+  font-size: 14px;
+}
+#stats h3 {
+  margin: 24px 0 12px;
+  color: #171717;
+  font-size: 15px;
+}
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.chart-row span {
+  overflow-wrap: anywhere;
+}
+.chart-row b {
+  color: #171717;
+}
+.chart-row div {
+  grid-column: 1/-1;
+  background: #eee;
+  border-radius: 8px;
+}
+.chart-row div::before {
+  content: "";
+  display: block;
+  height: 9px;
+  width: var(--width);
+  background: #171717;
+  border-radius: 8px;
+}
+.chart-row.available div::before {
+  background: #a3a3a3;
+}
+.chart-row.risk div::before {
+  background: #dc2626;
+}
 @property --tw-tracking {
   syntax: "*";
   inherits: false;
