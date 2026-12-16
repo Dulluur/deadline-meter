@@ -1,6 +1,6 @@
 """Операции с заданиями по адресу /api/tasks."""
 
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 import os
 
@@ -16,6 +16,11 @@ router = APIRouter(prefix="/api/tasks", tags=["Задания"])
 zone = ZoneInfo(os.getenv("METER_TZ", "Asia/Yakutsk"))
 
 
+def current_day():
+    fixed = os.getenv("METER_DEMO_DATE")
+    return date.fromisoformat(fixed) if fixed else datetime.now(zone).date()
+
+
 def find_task(conn: Connection, task_id: int):
     query = select(tasks).where(tasks.c.id == task_id)
     row = conn.execute(query).mappings().one_or_none()
@@ -29,7 +34,7 @@ def task_values(item: TaskInput, finished: str | None = None):
     # Старые клиенты передают только done. Защита подразумевает готовую практику.
     values["practical"] = item.practical or item.done
     if item.done and not finished:
-        finished = datetime.now(zone).date().isoformat()
+        finished = current_day().isoformat()
     values["finished"] = finished if item.done else None
     return values
 
@@ -45,7 +50,7 @@ def get_plan():
     with engine.connect() as conn:
         daily = conn.execute(select(settings.c.daily)).scalar_one()
         rows = conn.execute(select(tasks).order_by(tasks.c.id)).mappings().all()
-        today = datetime.now(zone).date()
+        today = current_day()
         plan = analyze(rows, daily, today)
         if not plan["total"] and any(not row["done"] for row in rows):
             phrase = "Практика выполнена. Осталось защитить работы."
