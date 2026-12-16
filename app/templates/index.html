@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
-    <script defer src="{{ url_for('static', path='js/app.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v=4">
+    <script defer src="{{ url_for('static', path='js/app.js') }}?v=4"></script>
   </head>
   <body>
     <header>
@@ -15,6 +15,9 @@
       </div>
     </header>
     <main class="wrap">
+      {% if demo_date %}
+      <p class="demo-note">Демо · Расчёт на {{ demo_date }} · Изменения сохраняются только в демоверсии</p>
+      {% endif %}
       <div class="line">
         <h1>Обзор</h1>
         <div class="actions">
@@ -73,7 +76,7 @@
             <div id="deadlines"></div>
           </article>
           <article>
-            <h2>По дисциплинам</h2>
+            <h2 id="breakdown">По дисциплинам</h2>
             <p>Оставшиеся часы работы</p>
             <div id="subjects"></div>
           </article>
@@ -127,8 +130,13 @@
         <div class="actions">
           <button data-action="back" hidden></button>
           <button data-action="toggle" class="primary"></button>
-          <button data-action="edit">Изменить</button>
-          <button data-action="delete">Удалить</button>
+          <details class="more">
+            <summary aria-label="Действия с заданием" title="Действия с заданием">•••</summary>
+            <div>
+              <button data-action="edit">Изменить</button>
+              <button data-action="delete">Удалить</button>
+            </div>
+          </details>
         </div>
       </div>
     </template>
